@@ -5,15 +5,18 @@ A super simple baby sleep journal app for tired parents. Start a night, log wake
 | Folder | Contents |
 | --- | --- |
 | `shared/kmp` | Kotlin Multiplatform: model, tracking rules, stats, Room storage |
-| `androidApp` | Jetpack Compose app and Glance widget |
-| `iosApp` | SwiftUI app and WidgetKit extension (see [iosApp/README.md](iosApp/README.md)) |
+| `android` | Android app (Jetpack Compose) and Glance widget |
+| `ios` | iOS app (SwiftUI) and WidgetKit widget, see [ios/README.md](ios/README.md) |
 | `assets` | App icon source files |
+
+The Android build includes `shared/kmp` as an included Gradle build, and both use the version catalog in `android/gradle/libs.versions.toml`.
 
 ## Build
 
 ```sh
-./gradlew :shared:kmp:jvmTest          # shared logic and storage tests
-./gradlew :androidApp:assembleDebug    # Android debug APK
+cd android
+./gradlew :kmp:jvmTest          # shared logic and storage tests
+./gradlew :app:assembleDebug    # Android debug APK
 ```
 
-The iOS app is built from Xcode; see [iosApp/README.md](iosApp/README.md).
+The iOS app is built from Xcode. The one-time setup is described in [ios/README.md](ios/README.md).

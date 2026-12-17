@@ -5,11 +5,13 @@ plugins {
     alias(libs.plugins.room)
 }
 
+group = "de.leoliebig.babysleepjournal"
+
 kotlin {
     android {
-        namespace = "app.babysleepjournal.shared"
+        namespace = "de.leoliebig.babysleepjournal.shared"
         compileSdk = 37
-        minSdk = 26
+        minSdk = 29
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
