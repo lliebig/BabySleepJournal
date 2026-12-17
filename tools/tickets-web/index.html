@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets</title>
+  <link rel="stylesheet" href="app.css">
+  <script>
+    // Set the theme before the page paints: saved choice, else the system setting.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Tickets</h1>
+    <form id="filters" class="filters">
+      <label>Type <select name="type"><option value="">All</option></select></label>
+      <label>Priority <select name="priority"><option value="">All</option></select></label>
+      <label>Created from <input type="date" name="from"></label>
+      <label>to <input type="date" name="to"></label>
+      <button type="reset" class="link">Clear</button>
+    </form>
+    <div class="actions">
+      <button id="theme" type="button" class="theme-toggle"></button>
+      <button id="reload" type="button" title="Reload from disk">Reload</button>
+      <button id="new" type="button" class="primary">New ticket</button>
+    </div>
+  </header>
+
+  <p id="message" class="message" hidden></p>
+  <main id="board" class="board"></main>
+
+  <dialog id="dialog">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" class="close" data-close aria-label="Close">×</button>
+    </div>
+
+    <section id="view" class="view">
+      <div id="view-meta" class="meta"></div>
+      <div id="view-body" class="markdown"></div>
+      <div class="dialog-actions">
+        <span id="view-file" class="file"></span>
+        <button type="button" data-close>Close</button>
+        <button type="button" id="edit" class="primary">Edit</button>
+      </div>
+    </section>
+
+    <form id="edit-form" class="edit" hidden>
+      <div class="grid">
+        <label class="wide">Title <input name="title" required></label>
+        <label>Type <select name="type"></select></label>
+        <label>Status <select name="status"></select></label>
+        <label>Priority <select name="priority"></select></label>
+        <label>Owner <input name="owner"></label>
+        <label>Created <input name="created" type="date"></label>
+        <label>ID <input name="id" readonly></label>
+      </div>
+      <label>Body (Markdown)
+        <textarea name="body" rows="16" spellcheck="false"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <span id="edit-file" class="file"></span>
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
