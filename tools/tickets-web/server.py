@@ -77,7 +77,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if FILE_NAME.match(name) and os.path.isfile(full):
                     with open(full, encoding="utf-8") as f:
                         files.append({"file": name, "content": f.read()})
-        self.send_json(200, {"dir": self.tickets_dir, "files": files})
+        project = os.path.basename(os.path.dirname(self.tickets_dir))
+        self.send_json(200, {"dir": self.tickets_dir, "project": project, "files": files})
 
     def file_from_path(self):
         path = urlparse(self.path).path

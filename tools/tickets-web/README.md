@@ -9,6 +9,7 @@ python3 tools/tickets-web/server.py
 
 Options: `--port 9000` and `--dir path/to/.tickets`.
 
+- The board's title is the name of the folder that contains `.tickets` (the project name).
 - Lanes come from the `status` values listed in `template.md` (`backlog | in_progress | ...`). Drag a card to another lane to change its status.
 - Click a card for its details, then **Edit** to change the fields or the Markdown body.
 - Filter by type, priority and created date in the top bar.

@@ -97,6 +97,10 @@ async function load() {
     showMessage(`Could not load tickets: ${err.message}. Is server.py running?`, true);
     return;
   }
+  if (data.project) {
+    $(".topbar h1").textContent = data.project;
+    document.title = `${data.project} tickets`;
+  }
   const parsed = data.files.map((f) => parseTicket(f.file, f.content));
   state.template = parsed.find((t) => t.file === TEMPLATE_FILE) || null;
   state.tickets = parsed.filter((t) => t.file !== TEMPLATE_FILE);
