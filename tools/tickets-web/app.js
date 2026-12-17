@@ -16,6 +16,7 @@ const state = {
   template: null,
   options: { type: [], status: [], priority: [] },
   current: null, // ticket open in the dialog, or a draft for a new one
+  board: null,   // title and icon from .tickets/board.json
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -97,10 +98,7 @@ async function load() {
     showMessage(`Could not load tickets: ${err.message}. Is server.py running?`, true);
     return;
   }
-  if (data.project) {
-    $(".topbar h1").textContent = data.project;
-    document.title = `${data.project} tickets`;
-  }
+  applyBoard(data.board || { title: data.project });
   const parsed = data.files.map((f) => parseTicket(f.file, f.content));
   state.template = parsed.find((t) => t.file === TEMPLATE_FILE) || null;
   state.tickets = parsed.filter((t) => t.file !== TEMPLATE_FILE);
@@ -344,6 +342,108 @@ async function write(method, file, content) {
   return state.tickets.find((t) => t.file === file) || null;
 }
 
+// --- Board title and icon (stored in .tickets/board.json) -----------------
+
+const titleEl = $("#board-title");
+const settingsDialog = $("#settings-dialog");
+const settingsForm = $("#settings-form");
+
+function applyBoard(b) {
+  state.board = b;
+  if (!titleEl.isContentEditable) titleEl.textContent = b.title || "Tickets";
+  document.title = b.title ? `${b.title} tickets` : "Tickets";
+  const icon = $("#board-icon");
+  icon.hidden = !b.iconUrl;
+  if (b.iconUrl) icon.src = b.iconUrl;
+  $("#favicon").href = b.iconUrl || "data:,";
+}
+
+async function saveBoard(changes) {
+  try {
+    const res = await fetch("/api/board", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(changes),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    applyBoard(data);
+    return data;
+  } catch (err) {
+    showMessage(`Could not save the board settings: ${err.message}`, true);
+    return null;
+  }
+}
+
+// In-place rename: click the title, type, Enter (or click away) to save,
+// Escape to cancel. An empty title goes back to the folder name.
+function startRename() {
+  if (titleEl.isContentEditable) return;
+  titleEl.contentEditable = "plaintext-only";
+  if (!titleEl.isContentEditable) titleEl.contentEditable = "true"; // Firefox < 136
+  titleEl.focus();
+  getSelection().selectAllChildren(titleEl);
+}
+
+async function finishRename(keep) {
+  if (!titleEl.isContentEditable) return;
+  const value = titleEl.textContent.replace(/\s+/g, " ").trim();
+  titleEl.removeAttribute("contenteditable");
+  getSelection().removeAllRanges();
+  const b = state.board || {};
+  if (!keep || value === b.title) {
+    titleEl.textContent = b.title || "Tickets";
+    return;
+  }
+  titleEl.textContent = value || b.defaultTitle || "Tickets";
+  if (!(await saveBoard({ title: value }))) titleEl.textContent = b.title || "Tickets";
+}
+
+titleEl.addEventListener("click", startRename);
+titleEl.addEventListener("keydown", (e) => {
+  if (!titleEl.isContentEditable) return;
+  if (e.key === "Enter") { e.preventDefault(); finishRename(true); }
+  if (e.key === "Escape") { e.preventDefault(); finishRename(false); }
+});
+titleEl.addEventListener("blur", () => finishRename(true));
+
+function openSettings() {
+  const b = state.board || {};
+  settingsForm.elements.title.value = b.customTitle || "";
+  settingsForm.elements.title.placeholder = b.defaultTitle || "";
+  settingsForm.elements.icon.value = b.icon || "";
+  $("#default-title").textContent = b.defaultTitle || "";
+  $("#settings-file").textContent = b.file ? b.file.split(/[\\/]/).slice(-2).join("/") : "";
+  $("#settings-file").title = b.file || "";
+  showIconPreview(b);
+  settingsDialog.showModal();
+  settingsForm.elements.title.focus();
+}
+
+function showIconPreview(b) {
+  const preview = $("#icon-preview");
+  preview.hidden = !b.iconUrl;
+  if (b.iconUrl) preview.src = b.iconUrl;
+  $("#icon-error").textContent = b.iconError || "";
+  $("#icon-error").hidden = !b.iconError;
+}
+
+settingsForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const saved = await saveBoard({
+    title: settingsForm.elements.title.value,
+    icon: settingsForm.elements.icon.value,
+  });
+  if (!saved) return;
+  // Keep the dialog open when the icon path does not point at an image.
+  if (saved.iconError) showIconPreview(saved);
+  else settingsDialog.close();
+});
+settingsDialog.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]") || e.target === settingsDialog) settingsDialog.close();
+});
+$("#settings").addEventListener("click", openSettings);
+
 // --- Markdown (just enough for ticket bodies) -----------------------------
 
 function renderMarkdown(text) {
@@ -438,6 +538,8 @@ dialog.addEventListener("click", (e) => {
   if (e.target.closest("[data-close]") || e.target === dialog) dialog.close();
 });
 // Pick up edits made in an editor while the board was in the background.
-window.addEventListener("focus", () => { if (!dialog.open) load(); });
+window.addEventListener("focus", () => {
+  if (!dialog.open && !settingsDialog.open && !titleEl.isContentEditable) load();
+});
 
 load();
