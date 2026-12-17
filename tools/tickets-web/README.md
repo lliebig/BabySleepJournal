@@ -7,7 +7,7 @@ python3 tools/tickets-web/server.py
 # open http://localhost:8765
 ```
 
-Options: `--port 9000`, `--dir path/to/.tickets` and `--config path/to/board.json` (for example, one settings file per project when you point `--dir` at another project's tickets).
+Options: `--port 9000` and `--dir path/to/.tickets`.
 
 - The board's title defaults to the name of the folder that contains `.tickets` (the project name). Click the title to rename it in place (Enter saves, Esc cancels, an empty title goes back to the folder name).
 - The pen button next to the title opens the board settings: title and an icon. The icon is a path to an image (PNG, JPG, SVG, GIF, WebP or ICO), relative to the project folder or absolute, e.g. `assets/icon.jpeg`. It shows next to the title and as the tab's favicon.
