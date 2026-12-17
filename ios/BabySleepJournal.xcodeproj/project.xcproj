@@ -38,8 +38,7 @@
           "name": "Build Kotlin framework",
           "shell": "/bin/sh",
           "script": [
-            "cd \"$SRCROOT/../android\"",
-            "./gradlew :kmp:embedAndSignAppleFrameworkForXcode",
+            "\"$SRCROOT/scripts/build-kotlin-framework.sh\"",
           ],
         },
         "compile-sources",
@@ -107,8 +106,7 @@
           "name": "Build Kotlin framework",
           "shell": "/bin/sh",
           "script": [
-            "cd \"$SRCROOT/../android\"",
-            "./gradlew :kmp:embedAndSignAppleFrameworkForXcode",
+            "\"$SRCROOT/scripts/build-kotlin-framework.sh\"",
           ],
         },
         "compile-sources",
