@@ -104,6 +104,7 @@ struct SleepWidgetView: View {
     private func bigButton(_ title: LocalizedStringKey, systemImage: String, intent: some AppIntent) -> some View {
         Button(intent: intent) {
             Label(title, systemImage: systemImage)
+                .labelStyle(.titleAndIcon)
                 .font(.headline)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

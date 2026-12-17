@@ -39,7 +39,7 @@ struct JournalView: View {
             Text("Night running · \(running.night.wakeUps.count) wake-ups")
                 .foregroundStyle(.secondary)
             Button { Task { await model.perform(.wokeUp) } } label: {
-                Label("Woke up", systemImage: "sun.horizon").frame(maxWidth: .infinity, minHeight: 56)
+                Label("Woke up", systemImage: "sun.horizon").labelStyle(.titleAndIcon).frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
             Button("Stop night") { Task { await model.perform(.stopNight) } }
@@ -48,7 +48,7 @@ struct JournalView: View {
                 .font(.footnote)
         } else {
             Button { Task { await model.perform(.startNight) } } label: {
-                Label("Start night", systemImage: "moon").frame(maxWidth: .infinity, minHeight: 56)
+                Label("Start night", systemImage: "moon").labelStyle(.titleAndIcon).frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
         }
