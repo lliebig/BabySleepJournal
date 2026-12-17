@@ -413,6 +413,21 @@ filters.addEventListener("input", render);
 filters.addEventListener("change", render);
 filters.addEventListener("reset", () => setTimeout(render));
 $("#reload").addEventListener("click", load);
+
+function updateThemeButton() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const button = $("#theme");
+  button.textContent = dark ? "☀︎" : "☾";
+  button.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  button.setAttribute("aria-label", button.title);
+}
+$("#theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  updateThemeButton();
+});
+updateThemeButton();
 $("#new").addEventListener("click", () => openEdit(newTicket(), true));
 $("#edit").addEventListener("click", () => openEdit(state.current));
 $("#cancel").addEventListener("click", () => {

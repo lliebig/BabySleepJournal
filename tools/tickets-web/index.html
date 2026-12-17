@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tickets</title>
   <link rel="stylesheet" href="app.css">
+  <script>
+    // Set the theme before the page paints: saved choice, else the system setting.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -17,6 +22,7 @@
       <button type="reset" class="link">Clear</button>
     </form>
     <div class="actions">
+      <button id="theme" type="button" class="theme-toggle"></button>
       <button id="reload" type="button" title="Reload from disk">Reload</button>
       <button id="new" type="button" class="primary">New ticket</button>
     </div>
