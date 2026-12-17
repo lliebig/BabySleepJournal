@@ -10,7 +10,7 @@ python3 tools/tickets-web/server.py
 Options: `--port 9000` and `--dir path/to/.tickets`.
 
 - The board's title defaults to the name of the folder that contains `.tickets` (the project name). Click the title to rename it in place (Enter saves, Esc cancels, an empty title goes back to the folder name).
-- The ⚙︎ button next to the title opens the board settings: title and an icon. The icon is a path to an image (PNG, JPG, SVG, GIF, WebP or ICO), relative to the project folder or absolute, e.g. `assets/icon.jpeg`. It shows next to the title and as the tab's favicon.
+- The pen button next to the title opens the board settings: title and an icon. The icon is a path to an image (PNG, JPG, SVG, GIF, WebP or ICO), relative to the project folder or absolute, e.g. `assets/icon.jpeg`. It shows next to the title and as the tab's favicon.
 - Both are stored in `.tickets/board.json`, which you can also edit by hand:
 
   ```json

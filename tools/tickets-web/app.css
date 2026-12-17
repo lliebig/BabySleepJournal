@@ -40,15 +40,16 @@ button, input, select {
   border-radius: 6px;
   padding: 4px 10px;
 }
-button { cursor: pointer; }
+button { cursor: pointer; white-space: nowrap; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.link { border: none; background: none; color: var(--link); padding: 4px; }
 .theme-toggle { min-width: 2.4em; }
 
 /* Top bar */
 .topbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  /* Title left, filters centred, buttons right. */
+  grid-template-columns: 1fr minmax(0, max-content) 1fr;
   align-items: center;
   gap: 12px 24px;
   padding: 12px 20px;
@@ -61,11 +62,15 @@ button.link { border: none; background: none; color: var(--link); padding: 4px; 
 #board-title { cursor: text; border-radius: 4px; padding: 0 4px; margin: 0 -4px; outline: none; }
 #board-title:hover { background: var(--panel); }
 #board-title[contenteditable] { background: var(--card); box-shadow: 0 0 0 2px var(--link); cursor: text; }
-.icon-button { border: none; background: none; color: var(--muted); font-size: 16px; padding: 2px 6px; }
+.icon-button { border: none; background: none; color: var(--muted); padding: 4px 6px; display: inline-flex; }
 .icon-button:hover { color: var(--text); }
-.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; flex: 1; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; }
 .filters label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
-.actions { display: flex; gap: 8px; }
+.actions { display: flex; gap: 8px; justify-self: end; }
+@media (max-width: 1300px) {
+  .topbar { grid-template-columns: 1fr auto; }
+  .filters { grid-column: 1 / -1; grid-row: 2; }
+}
 
 .message { margin: 12px 20px 0; color: var(--muted); }
 .message.error { color: var(--danger); }
