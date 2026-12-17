@@ -33,3 +33,4 @@ ios/build/
 
 # Kotlin framework built for Xcode
 shared/kmp/build/
+__pycache__/

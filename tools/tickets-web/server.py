@@ -20,6 +20,14 @@ from urllib.parse import unquote, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_TICKETS = os.path.normpath(os.path.join(HERE, "..", "..", ".tickets"))
 FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.md$")
+# Board settings (title, icon) live with the web GUI, not in the tickets
+# folder, so they don't show up when someone reads through the tickets.
+CONFIG_FILE = os.path.join(HERE, "board.json")
+ICON_TYPES = {
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp",
+    ".ico": "image/x-icon",
+}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -34,12 +42,18 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/tickets":
             return self.list_tickets()
+        if path == "/api/board":
+            return self.send_json(200, self.board_info())
+        if path == "/api/board/icon":
+            return self.send_icon()
         if path.startswith("/api/"):
             return self.send_json(404, {"error": "not found"})
         return super().do_GET()
 
     def do_PUT(self):
         """Overwrite an existing ticket file: PUT /api/tickets/<file>."""
+        if urlparse(self.path).path == "/api/board":
+            return self.save_board()
         name = self.file_from_path()
         if not name:
             return self.send_json(400, {"error": "bad file name"})
@@ -77,8 +91,86 @@ class Handler(SimpleHTTPRequestHandler):
                 if FILE_NAME.match(name) and os.path.isfile(full):
                     with open(full, encoding="utf-8") as f:
                         files.append({"file": name, "content": f.read()})
-        project = os.path.basename(os.path.dirname(self.tickets_dir))
-        self.send_json(200, {"dir": self.tickets_dir, "project": project, "files": files})
+        self.send_json(200, {
+            "dir": self.tickets_dir,
+            "project": self.project_name(),
+            "board": self.board_info(),
+            "files": files,
+        })
+
+    # --- board settings --------------------------------------------------
+
+    def project_name(self):
+        return os.path.basename(os.path.dirname(self.tickets_dir))
+
+    def read_board(self):
+        try:
+            with open(CONFIG_FILE, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def icon_path(self, icon):
+        """Icon paths are absolute, ~/..., or relative to the project folder."""
+        if not icon:
+            return None
+        path = os.path.expanduser(icon)
+        if not os.path.isabs(path):
+            path = os.path.join(os.path.dirname(self.tickets_dir), path)
+        return os.path.normpath(path)
+
+    def board_info(self):
+        config = self.read_board()
+        title = str(config.get("title") or "").strip()
+        icon = str(config.get("icon") or "").strip()
+        path = self.icon_path(icon)
+        icon_ok = bool(path and os.path.isfile(path)
+                       and os.path.splitext(path)[1].lower() in ICON_TYPES)
+        return {
+            "title": title or self.project_name(),
+            "customTitle": title,
+            "defaultTitle": self.project_name(),
+            "icon": icon,
+            # Changes when the file changes, so the browser refetches it.
+            "iconUrl": "/api/board/icon?v=%d" % os.stat(path).st_mtime_ns if icon_ok else "",
+            "iconError": "" if not icon or icon_ok else "Icon not found or not an image: %s" % path,
+            "file": CONFIG_FILE,
+        }
+
+    def save_board(self):
+        """PUT /api/board {"title": ..., "icon": ...}. Empty values reset to the default."""
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(length) or b"{}")
+        except (ValueError, json.JSONDecodeError):
+            return self.send_json(400, {"error": "bad JSON"})
+        if not isinstance(data, dict):
+            return self.send_json(400, {"error": "bad JSON"})
+        config = self.read_board()
+        for key in ("title", "icon"):
+            if key in data:
+                value = str(data[key] or "").strip()
+                if value and not (key == "title" and value == self.project_name()):
+                    config[key] = value
+                else:
+                    config.pop(key, None)
+        self.write_file(CONFIG_FILE,
+                        json.dumps(config, indent=2, ensure_ascii=False) + "\n")
+        return self.send_json(200, self.board_info())
+
+    def send_icon(self):
+        path = self.icon_path(str(self.read_board().get("icon") or "").strip())
+        kind = ICON_TYPES.get(os.path.splitext(path or "")[1].lower())
+        if not kind or not os.path.isfile(path):
+            return self.send_json(404, {"error": "no icon"})
+        with open(path, "rb") as f:
+            body = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def file_from_path(self):
         path = urlparse(self.path).path
@@ -134,6 +226,7 @@ def main():
     # Bind to localhost only: the API writes files.
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print("Tickets: %s" % Handler.tickets_dir)
+    print("Config:  %s" % CONFIG_FILE)
     print("Board:   http://localhost:%d" % args.port)
     try:
         server.serve_forever()
