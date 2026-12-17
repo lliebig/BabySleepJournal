@@ -16,7 +16,7 @@ const state = {
   template: null,
   options: { type: [], status: [], priority: [] },
   current: null, // ticket open in the dialog, or a draft for a new one
-  board: null,   // title and icon from .tickets/board.json
+  board: null,   // title and icon from board.json
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -342,7 +342,7 @@ async function write(method, file, content) {
   return state.tickets.find((t) => t.file === file) || null;
 }
 
-// --- Board title and icon (stored in .tickets/board.json) -----------------
+// --- Board title and icon (stored in tools/tickets-web/board.json) --------
 
 const titleEl = $("#board-title");
 const settingsDialog = $("#settings-dialog");

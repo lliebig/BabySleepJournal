@@ -6,7 +6,8 @@ writes the Markdown files in the project's .tickets folder. Standard library
 only, works with the python3 that ships with the Xcode command line tools.
 
     python3 tools/tickets-web/server.py            # http://localhost:8765
-    python3 tools/tickets-web/server.py --port 9000 --dir path/to/.tickets
+    python3 tools/tickets-web/server.py --port 9000 --dir path/to/.tickets \
+        --config path/to/board.json
 """
 
 import argparse
@@ -20,8 +21,9 @@ from urllib.parse import unquote, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_TICKETS = os.path.normpath(os.path.join(HERE, "..", "..", ".tickets"))
 FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.md$")
-# Board settings (title, icon) live next to the tickets, so they travel with them.
-BOARD_FILE = "board.json"
+# Board settings (title, icon) live with the web GUI, not in the tickets
+# folder, so they don't show up when someone reads through the tickets.
+DEFAULT_CONFIG = os.path.join(HERE, "board.json")
 ICON_TYPES = {
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
     ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp",
@@ -31,6 +33,7 @@ ICON_TYPES = {
 
 class Handler(SimpleHTTPRequestHandler):
     tickets_dir = DEFAULT_TICKETS
+    config_file = DEFAULT_CONFIG
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=HERE, **kwargs)
@@ -104,7 +107,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_board(self):
         try:
-            with open(os.path.join(self.tickets_dir, BOARD_FILE), encoding="utf-8") as f:
+            with open(self.config_file, encoding="utf-8") as f:
                 data = json.load(f)
         except (OSError, ValueError):
             return {}
@@ -134,7 +137,7 @@ class Handler(SimpleHTTPRequestHandler):
             # Changes when the file changes, so the browser refetches it.
             "iconUrl": "/api/board/icon?v=%d" % os.stat(path).st_mtime_ns if icon_ok else "",
             "iconError": "" if not icon or icon_ok else "Icon not found or not an image: %s" % path,
-            "file": os.path.join(self.tickets_dir, BOARD_FILE),
+            "file": self.config_file,
         }
 
     def save_board(self):
@@ -154,8 +157,7 @@ class Handler(SimpleHTTPRequestHandler):
                     config[key] = value
                 else:
                     config.pop(key, None)
-        os.makedirs(self.tickets_dir, exist_ok=True)
-        self.write_file(os.path.join(self.tickets_dir, BOARD_FILE),
+        self.write_file(self.config_file,
                         json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         return self.send_json(200, self.board_info())
 
@@ -220,12 +222,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--dir", default=DEFAULT_TICKETS, help="tickets folder")
+    parser.add_argument("--config", default=DEFAULT_CONFIG, help="board settings file")
     args = parser.parse_args()
 
     Handler.tickets_dir = os.path.abspath(args.dir)
+    Handler.config_file = os.path.abspath(args.config)
     # Bind to localhost only: the API writes files.
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print("Tickets: %s" % Handler.tickets_dir)
+    print("Config:  %s" % Handler.config_file)
     print("Board:   http://localhost:%d" % args.port)
     try:
         server.serve_forever()

@@ -28,3 +28,4 @@ android/.idea/misc.xml
 android/.idea/runConfigurations.xml
 android/.idea/vcs.xml
 android/gradle/gradle-daemon-jvm.properties
+__pycache__/
