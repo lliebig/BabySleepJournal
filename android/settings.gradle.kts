@@ -24,3 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "BabySleepJournal"
 include(":app")
+
+// Shared Kotlin Multiplatform module (data and business logic), built together with the app.
+includeBuild("../shared/kmp")
