@@ -35,7 +35,7 @@ Spec: [Baby Sleep Journal v1 spec](https://claude.ai/code/artifact/728bc623-fe77
 | Topic | Decision |
 | --- | --- |
 | Oldest iOS version | iOS 18. Leo chose this on 2026-12-30. The project says 27.2 today. The spec's iOS 17 isn't possible because Swift Export needs 18. |
-| Oldest Android version | Stays at 10 (API 29), as on `main`. The spec says 8. Assumption: nobody needs older phones. |
+| Oldest Android version | Stays at 10 (API 29), as on `main`. Leo confirmed this on 2026-12-30. It replaces the spec's Android 8. |
 | Tile and control | One button for the next likely action, never Stop. Stopping stays on the notification, Live Activity, widget and app. |
 | Undo after stop | In the app only, because the notification and Live Activity are gone by then. |
 | Editing | Every change saves immediately and is checked on its own. There is no draft. |
