@@ -2,6 +2,9 @@ package de.leoliebig.babysleepjournal.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -13,6 +16,9 @@ import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.currentState
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
@@ -52,8 +58,14 @@ class SleepWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = context.sleepJournal.state()
+        val journal = context.sleepJournal
+        val initial = journal.state()
         provideContent {
+            // Glance keeps this composition alive between updates and does not run
+            // provideGlance again, so the state has to be reloaded inside it. Every
+            // action bumps REFRESH_KEY in the widget's state, which reloads it here.
+            val refresh = currentState(REFRESH_KEY) ?: 0L
+            val state by produceState(initial, refresh) { value = journal.state() }
             GlanceTheme {
                 Content(state)
             }
@@ -175,6 +187,17 @@ class SleepWidget : GlanceAppWidget() {
     private val secondary @Composable get() = TextStyle(fontSize = 13.sp, color = GlanceTheme.colors.onSurfaceVariant)
 
     companion object {
+        val REFRESH_KEY = longPreferencesKey("refresh")
+
+        /** Reloads every placed widget from the database. Call after each tracking action. */
+        suspend fun refreshAll(context: Context) {
+            val manager = GlanceAppWidgetManager(context)
+            manager.getGlanceIds(SleepWidget::class.java).forEach { id ->
+                updateAppWidgetState(context, id) { prefs -> prefs[REFRESH_KEY] = System.currentTimeMillis() }
+                SleepWidget().update(context, id)
+            }
+        }
+
         private val SMALL = DpSize(110.dp, 110.dp)
         private val MEDIUM = DpSize(250.dp, 110.dp)
     }

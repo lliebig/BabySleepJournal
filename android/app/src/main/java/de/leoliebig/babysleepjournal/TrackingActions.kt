@@ -1,7 +1,6 @@
 package de.leoliebig.babysleepjournal
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import de.leoliebig.babysleepjournal.widget.SleepWidget
 import de.leoliebig.babysleepjournal.shared.ActionResult
 import de.leoliebig.babysleepjournal.shared.SleepTracker
@@ -19,6 +18,6 @@ suspend fun Context.perform(action: TrackingAction): ActionResult {
         TrackingAction.UNDO -> tracker.undoLast()
     }
     Haptics.play(this, journal.vibrationFor(result.feedback))
-    SleepWidget().updateAll(this)
+    SleepWidget.refreshAll(this)
     return result
 }
