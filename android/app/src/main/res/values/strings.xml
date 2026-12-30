@@ -2,6 +2,8 @@
     <string name="app_name">Baby Sleep Journal</string>
     <string name="quick_wake_up_label">Log wake-up</string>
     <string name="widget_name">Sleep tracker</string>
+    <string name="widget_preview_duration">10 h 15 m</string>
+    <string name="widget_preview_wake_ups">2 wake-ups</string>
     <string name="widget_description">Start a night, log wake-ups and stop the night from the Home Screen.</string>
     <string name="start_night">Start night</string>
     <string name="woke_up">Woke up</string>

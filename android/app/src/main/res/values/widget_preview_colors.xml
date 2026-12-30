@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors of the widget preview in the widget picker. values-v31 swaps in the system's dynamic colors, like the widget itself. -->
+<resources>
+    <color name="widget_preview_background">#FFF3EDF7</color>
+    <color name="widget_preview_on_surface">#FF1D1B20</color>
+    <color name="widget_preview_on_surface_variant">#FF49454F</color>
+    <color name="widget_preview_button">#FFEADDFF</color>
+    <color name="widget_preview_on_button">#FF21005D</color>
+</resources>
