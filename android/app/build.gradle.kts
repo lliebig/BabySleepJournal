@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "de.leoliebig.babysleepjournal"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -37,6 +39,10 @@ android {
 }
 
 dependencies {
+    implementation("de.leoliebig.babysleepjournal:kmp")
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

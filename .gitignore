@@ -1,31 +1,36 @@
+# macOS
 .DS_Store
-/android/*.iml
-/android/.gradle
-/android/local.properties
-/android/.idea/caches
-/android/.idea/libraries
-/android/.idea/modules.xml
-/android/.idea/workspace.xml
-/android/.idea/navEditor.xml
-/android/.idea/assetWizardSettings.xml
-/android.DS_Store
-/android/build
-/android/captures
-/android/.externalNativeBuild
-/android/.cxx
-/android/local.properties
-android/.idea/.name
-android/.idea/AndroidProjectSystem.xml
-android/.idea/appInsightsSettings.xml
-android/.idea/codeStyles/codeStyleConfig.xml
-android/.idea/codeStyles/Project.xml
-android/.idea/compiler.xml
-android/.idea/deploymentTargetSelector.xml
-android/.idea/deviceManager.xml
-android/.idea/gradle.xml
-android/.idea/inspectionProfiles/Project_Default.xml
-android/.idea/misc.xml
-android/.idea/runConfigurations.xml
-android/.idea/vcs.xml
+
+# Claude Code local files
+.claude/settings.local.json
+.claude/.cc-writes/
+**/.claude/.cc-writes/
+
+# Gradle and Kotlin (android/ and shared/kmp/)
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ: keep shared project settings, ignore personal and generated ones
+android/.idea/*
+!android/.idea/codeStyles/
+!android/.idea/inspectionProfiles/
+!android/.idea/runConfigurations.xml
+!android/.idea/.gitignore
 android/gradle/gradle-daemon-jvm.properties
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcresult
+ios/build/
+
+# Kotlin framework built for Xcode
+shared/kmp/build/
 __pycache__/
