@@ -35,7 +35,7 @@ struct JournalView: View {
     }
 
     @ViewBuilder private var trackingSection: some View {
-        if let running = model.state as? TrackingStateRunning {
+        if let running = model.state as? TrackingState.Running {
             Text("Night running · \(running.night.wakeUps.count) wake-ups")
                 .foregroundStyle(.secondary)
             Button { Task { await model.perform(.wokeUp) } } label: {
@@ -57,16 +57,16 @@ struct JournalView: View {
     @ViewBuilder private var settingsSection: some View {
         Toggle("Vibration feedback", isOn: Binding(
             get: { model.settings.vibrationEnabled },
-            set: { enabled in Task { await model.save(model.settings.doCopy(vibrationEnabled: enabled, intensity: model.settings.intensity)) } }
+            set: { enabled in Task { await model.save(model.settings.copy(vibrationEnabled: enabled, intensity: model.settings.intensity)) } }
         ))
         if model.settings.vibrationEnabled {
             Picker("Intensity", selection: Binding(
                 get: { model.settings.intensity },
-                set: { level in Task { await model.save(model.settings.doCopy(vibrationEnabled: true, intensity: level)) } }
+                set: { level in Task { await model.save(model.settings.copy(vibrationEnabled: true, intensity: level)) } }
             )) {
-                Text("Low").tag(VibrationIntensity.low)
-                Text("Medium").tag(VibrationIntensity.medium)
-                Text("High").tag(VibrationIntensity.high)
+                Text("Low").tag(VibrationIntensity.LOW)
+                Text("Medium").tag(VibrationIntensity.MEDIUM)
+                Text("High").tag(VibrationIntensity.HIGH)
             }
             .pickerStyle(.segmented)
             Button("Test vibration") { Task { await model.testVibration() } }
@@ -80,7 +80,7 @@ private struct NightRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(summary.date.description).font(.subheadline.bold())
+                Text(summary.dateText).font(.subheadline.bold())
                 Text("\(summary.startText) – \(summary.endText ?? "…")").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

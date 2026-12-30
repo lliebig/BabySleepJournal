@@ -7,7 +7,7 @@ final class JournalModel: ObservableObject {
     @Published private(set) var state: TrackingState?
     @Published private(set) var weekly: WeeklyStats?
     @Published private(set) var nights: [NightSummary] = []
-    @Published private(set) var settings = FeedbackSettings(vibrationEnabled: true, intensity: .low)
+    @Published private(set) var settings = FeedbackSettings(vibrationEnabled: true, intensity: .LOW)
 
     private let journal = JournalStore.journal
 
@@ -33,6 +33,6 @@ final class JournalModel: ObservableObject {
     }
 
     func testVibration() async {
-        Haptics.play(try? await journal.vibrationFor(feedback: .wokeUp))
+        Haptics.play(try? await journal.vibrationFor(feedback: .WOKE_UP))
     }
 }

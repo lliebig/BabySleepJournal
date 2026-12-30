@@ -7,22 +7,22 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /** Outcome of a tracking action. Every result says which confirmation to play. */
-sealed interface ActionResult {
-    val feedback: Feedback
+sealed class ActionResult {
+    abstract val feedback: Feedback
 
-    data class Done(override val feedback: Feedback) : ActionResult
+    data class Done(override val feedback: Feedback) : ActionResult()
 
     /** A second "Woke up" right after the first. Nothing is stored, but the tap is still confirmed. */
-    data object IgnoredDuplicate : ActionResult {
+    data object IgnoredDuplicate : ActionResult() {
         override val feedback = Feedback.WOKE_UP
     }
 
     /** The night was stopped, but it is so short that the app should ask whether to discard it. */
-    data class StoppedVeryShort(val nightId: Long) : ActionResult {
+    data class StoppedVeryShort(val nightId: Long) : ActionResult() {
         override val feedback = Feedback.NIGHT_STOPPED
     }
 
-    data class NotAllowed(val reason: Reason) : ActionResult {
+    data class NotAllowed(val reason: Reason) : ActionResult() {
         override val feedback = Feedback.ERROR
     }
 

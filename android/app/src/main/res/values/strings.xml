@@ -10,7 +10,6 @@
     <string name="last_night">Last night</string>
     <string name="night_running">Night running</string>
     <string name="since">Since %1$s</string>
-    <string name="wake_ups">%1$d wake-ups</string>
     <string name="no_nights_yet">No nights yet</string>
     <string name="last_seven_nights">Last 7 nights</string>
     <string name="journal">Journal</string>
@@ -21,4 +20,8 @@
     <string name="intensity_medium">Medium</string>
     <string name="intensity_high">High</string>
     <string name="test_vibration">Test</string>
+    <plurals name="wake_ups">
+        <item quantity="one">%1$d wake-up</item>
+        <item quantity="other">%1$d wake-ups</item>
+    </plurals>
 </resources>

@@ -19,6 +19,7 @@ data class NightSummary(
     val longestStretch: Duration,
 ) {
     // Text helpers, mainly for Swift where Kotlin's Duration and LocalTime are awkward to use.
+    val dateText: String get() = date.toString()
     val durationText: String get() = duration.toHoursMinutes()
     val longestStretchText: String get() = longestStretch.toHoursMinutes()
     val startText: String get() = start.toClockText()

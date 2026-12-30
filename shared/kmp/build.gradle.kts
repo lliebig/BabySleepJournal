@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl::class)
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -14,10 +16,16 @@ kotlin {
         minSdk = 29
     }
 
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
+    iosArm64()
+    iosSimulatorArm64()
+
+    // Swift Export: the iOS app imports this module as native Swift (no Objective-C layer).
+    // Xcode builds it with `./gradlew :kmp:embedSwiftExportForXcode`.
+    export {
+        swift {
+            moduleName = "Shared"
+            rootPackage = "de.leoliebig.babysleepjournal.shared"
+            xcodeIntegration {}
         }
     }
 

@@ -85,7 +85,7 @@ class SleepWidget : GlanceAppWidget() {
             Column {
                 Text(context.getString(R.string.last_night), style = secondary)
                 Text(last?.duration?.toHoursMinutes() ?: context.getString(R.string.no_nights_yet), style = headline)
-                if (last != null) Text(context.getString(R.string.wake_ups, last.wakeUpCount), style = secondary)
+                if (last != null) Text(context.resources.getQuantityString(R.plurals.wake_ups, last.wakeUpCount, last.wakeUpCount), style = secondary)
             }
         }
         val start = @Composable { modifier: GlanceModifier ->
@@ -121,7 +121,7 @@ class SleepWidget : GlanceAppWidget() {
                     Text(context.getString(R.string.night_running), style = secondary)
                     Text(summary.duration.toHoursMinutes(), style = headline)
                     Text(since, style = secondary)
-                    Text(context.getString(R.string.wake_ups, summary.wakeUpCount), style = secondary)
+                    Text(context.resources.getQuantityString(R.plurals.wake_ups, summary.wakeUpCount, summary.wakeUpCount), style = secondary)
                     Spacer(GlanceModifier.defaultWeight())
                     Text(
                         context.getString(R.string.undo_last_tap),
@@ -134,7 +134,7 @@ class SleepWidget : GlanceAppWidget() {
         } else {
             Row(GlanceModifier.fillMaxWidth()) {
                 Text(since, style = secondary, modifier = GlanceModifier.defaultWeight())
-                Text(context.getString(R.string.wake_ups, summary.wakeUpCount), style = secondary)
+                Text(context.resources.getQuantityString(R.plurals.wake_ups, summary.wakeUpCount, summary.wakeUpCount), style = secondary)
             }
             Spacer(GlanceModifier.height(6.dp))
             buttons(GlanceModifier.fillMaxWidth().defaultWeight())

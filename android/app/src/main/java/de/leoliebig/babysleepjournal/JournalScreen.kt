@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.leoliebig.babysleepjournal.shared.Feedback
@@ -109,7 +110,7 @@ private fun TrackingCard(state: TrackingState, run: (TrackingAction) -> Unit) {
                 is TrackingState.Running -> {
                     Text(stringResource(R.string.night_running), style = MaterialTheme.typography.labelLarge)
                     Text(
-                        stringResource(R.string.wake_ups, state.night.wakeUps.size),
+                        pluralStringResource(R.plurals.wake_ups, state.night.wakeUps.size, state.night.wakeUps.size),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Button(onClick = { run(TrackingAction.WOKE_UP) }, modifier = Modifier.fillMaxWidth().height(72.dp)) {
@@ -148,7 +149,7 @@ private fun NightRow(summary: NightSummary) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(summary.duration.toHoursMinutes(), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.wake_ups, summary.wakeUpCount), style = MaterialTheme.typography.bodySmall)
+                Text(pluralStringResource(R.plurals.wake_ups, summary.wakeUpCount, summary.wakeUpCount), style = MaterialTheme.typography.bodySmall)
             }
         }
         Spacer(Modifier.height(8.dp))

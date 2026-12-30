@@ -33,12 +33,12 @@ struct SleepProvider: TimelineProvider {
 
     private func load() async -> SleepEntry {
         let state = try? await JournalStore.journal.state()
-        if let running = state as? TrackingStateRunning {
+        if let running = state as? TrackingState.Running {
             let summary = NightStats.shared.summarize(night: running.night, now: nil)
             let start = Date(timeIntervalSince1970: TimeInterval(running.night.startEpochMillis) / 1000)
             return SleepEntry(date: .now, phase: .running(start: start, startText: summary.startText, wakeUps: Int(summary.wakeUpCount)))
         }
-        let last = (state as? TrackingStateIdle)?.lastNight
+        let last = (state as? TrackingState.Idle)?.lastNight
         return SleepEntry(date: .now, phase: .idle(lastDuration: last?.durationText, lastWakeUps: last.map { Int($0.wakeUpCount) }))
     }
 }

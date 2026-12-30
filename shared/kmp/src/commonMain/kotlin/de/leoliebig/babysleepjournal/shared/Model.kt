@@ -31,10 +31,10 @@ data class WakeUp(
 )
 
 /** What the widget and the other capture surfaces should show. */
-sealed interface TrackingState {
+sealed class TrackingState {
     /** No night is running. Only "Start night" is offered. */
-    data class Idle(val lastNight: NightSummary?) : TrackingState
+    data class Idle(val lastNight: NightSummary?) : TrackingState()
 
     /** A night is running. "Woke up" and "Stop night" are offered. */
-    data class Running(val night: Night) : TrackingState
+    data class Running(val night: Night) : TrackingState()
 }

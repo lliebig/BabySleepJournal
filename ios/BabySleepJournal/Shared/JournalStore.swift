@@ -8,7 +8,7 @@ import WidgetKit
 enum JournalStore {
     static let appGroupId = "group.de.leoliebig.babysleepjournal"
 
-    static let journal: SleepJournal = SleepJournal_iosKt.createSleepJournal(appGroupId: appGroupId)
+    static let journal: SleepJournal = createSleepJournal(appGroupId: appGroupId)
 
     enum Action { case startNight, wokeUp, stopNight, undo }
 
@@ -40,7 +40,7 @@ enum Haptics {
         var events: [CHHapticEvent] = []
         var time: TimeInterval = 0
         for (index, millis) in pattern.timingsMillis.enumerated() {
-            let seconds = TimeInterval(truncating: millis) / 1000
+            let seconds = TimeInterval(millis) / 1000
             if index % 2 == 0 {
                 events.append(CHHapticEvent(
                     eventType: .hapticContinuous,

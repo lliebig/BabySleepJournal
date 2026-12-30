@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the shared Kotlin framework for the current Xcode build (called from the
+# Builds the shared Kotlin module with Swift Export for the current Xcode build (called from the
 # "Build Kotlin framework" phase of the app and widget targets).
 #
 # Xcode doesn't load your shell profile, so JAVA_HOME from ~/.zshrc isn't visible
@@ -35,4 +35,4 @@ export JAVA_HOME
 echo "Using JDK at $JAVA_HOME"
 
 cd "$SRCROOT/../android"
-./gradlew :kmp:embedAndSignAppleFrameworkForXcode
+./gradlew :kmp:embedSwiftExportForXcode
